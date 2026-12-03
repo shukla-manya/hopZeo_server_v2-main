@@ -1,0 +1,59 @@
+**********************************************************************Add Child Subcatogry**********************************@Author Sunil
+CREATE TABLE `shopzeo_db`.`subcategories_child` ( `id` INT(11) NOT NULL AUTO_INCREMENT , `subcategories_name` TEXT NOT NULL , `subcategories_slug` VARCHAR(200) NOT NULL , `subcategories_priority` INT(11) NOT NULL , `is_active` INT(2) NOT NULL , `category_id` INT(11) NOT NULL , `sub_categories_id` INT(11) NOT NULL , `meta_title` TEXT NOT NULL , `meta_description` TEXT NOT NULL , `meta_keywords` TEXT NOT NULL , `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP , `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP() , `deleted_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP() , PRIMARY KEY (`id`)) ENGINE = InnoDB;
+****************************************************
+
+ALTER TABLE `products` ADD `subcatagory_child_id` INT(20) NULL DEFAULT NULL AFTER `sub_category_id`;
+
+ALTER TABLE `products` ADD `brand_id` VARCHAR(200) NULL AFTER `subcatagory_child_id`;
+ALTER TABLE `products` ADD `mapped_nested_subcategory` TEXT NULL DEFAULT NULL AFTER `brand_id`;
+
+*******************CREATE TABLE BANK*********************************
+CREATE TABLE banks (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  store_id VARCHAR(200) NOT NULL UNIQUE,
+  bank_name VARCHAR(255) NOT NULL,
+  account_holder_name VARCHAR(255) NOT NULL,
+  beneficiary_name VARCHAR(255) NOT NULL,
+  account_type ENUM('Savings', 'Current') DEFAULT 'Savings',
+  bank_account_number VARCHAR(50) NOT NULL,
+  ifsc_code VARCHAR(20) NOT NULL,
+  gst_url VARCHAR(255) DEFAULT NULL,
+  pan_url VARCHAR(255) DEFAULT NULL,
+  canceled_check_url VARCHAR(255) DEFAULT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+*******************CREATE TABLE withdraw_request*********************************
+CREATE TABLE withdraw_requests (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  store_id VARCHAR(100) NOT NULL,
+  seller_id VARCHAR(100) NOT NULL,
+  payment_method ENUM('bank_transfer', 'cash', 'razorpay', 'upi') NOT NULL,
+  account_number VARCHAR(100) NULL,
+  ifsc_code VARCHAR(50) NULL,
+  account_holder_name VARCHAR(150) NULL,
+  upi_id VARCHAR(100) NULL,
+  amount DECIMAL(10,2) NOT NULL,
+  status ENUM('pending', 'approved', 'rejected', 'completed') DEFAULT 'pending',
+  remarks TEXT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (store_id) REFERENCES stores(id) ON DELETE CASCADE
+);
+
+ALTER TABLE banners
+     ADD COLUMN approval_status ENUM('pending', 'approved', 'denied')
+     NOT NULL DEFAULT 'pending';
+
+CREATE TABLE `product_skus` ( `id` CHAR(36) NOT NULL PRIMARY KEY, `product_id` CHAR(36) NOT NULL, `size_id` VARCHAR(255) DEFAULT NULL, `selling_price` DECIMAL(10,2) NOT NULL, `cost_price` DECIMAL(10,2) NOT NULL, `mrp_price` DECIMAL(10,2) DEFAULT NULL, `quantity` INT NOT NULL DEFAULT 0, `length` FLOAT DEFAULT NULL, `breadth` FLOAT DEFAULT NULL, `height` FLOAT DEFAULT NULL, `weight` FLOAT DEFAULT NULL, `volume` FLOAT DEFAULT NULL, `colour` VARCHAR(255) DEFAULT NULL );
+CREATE TABLE withdrawhistory (
+  id CHAR(36) NOT NULL PRIMARY KEY,
+  vendor_id CHAR(36) NOT NULL,
+  amount DECIMAL(10,2) NOT NULL,
+  status ENUM('pending', 'approved', 'rejected') DEFAULT 'pending',
+  transaction_date DATETIME DEFAULT CURRENT_TIMESTAMP,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+ALTER TABLE withdraw_request
+ADD COLUMN transaction_id VARCHAR(250) NULL AFTER status;

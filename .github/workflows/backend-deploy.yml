@@ -1,0 +1,74 @@
+name: Backend CI/CD Deploy to EC2
+
+on:
+  push:
+    branches:
+      - producti     # Only deploy when pushing to production branch
+
+jobs:
+  deploy-backend:
+    runs-on: ubuntu-latest
+
+    steps:
+      #####################################
+      # 1. Checkout Code
+      #####################################
+      - name: Checkout Backend Repository
+        uses: actions/checkout@v4
+
+      #####################################
+      # 2. Setup Node
+      #####################################
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      #####################################
+      # 3. Install Dependencies (CI)
+      #####################################
+      - name: Install Dependencies
+        run: npm install
+
+      #####################################
+      # 4. Deploy Backend to EC2 via rsync
+      #####################################
+      - name: Deploy Code to EC2
+        uses: easingthemes/ssh-deploy@v4
+        with:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          REMOTE_HOST: ${{ secrets.EC2_HOST }}
+          REMOTE_USER: ${{ secrets.EC2_USER }}
+          REMOTE_PORT: "22"
+          SOURCE: "./"
+          TARGET: "${{ secrets.BACKEND_DIR }}"
+          ARGS: "-avzr --delete"
+
+      #####################################
+      # 5. Install prod dependencies
+      #####################################
+      - name: Install production deps on EC2
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          script: |
+            cd ${{ secrets.BACKEND_DIR }}
+            npm install --omit=dev
+
+      #####################################
+      # 6. Restart PM2
+      #####################################
+      - name: Restart PM2 backend
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          script: |
+            pm2 restart shopzeo-api
+            pm2 save
